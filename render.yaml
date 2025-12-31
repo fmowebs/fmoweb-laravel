@@ -1,0 +1,45 @@
+services:
+  # Laravel Web Service
+  - type: web
+    name: fmoweb-portfolio
+    env: php
+    plan: free
+    buildCommand: |
+      composer install --no-dev --optimize-autoloader
+      npm install
+      npm run build
+    startCommand: |
+      php artisan key:generate --force
+      php artisan migrate --force
+      php artisan serve --host=0.0.0.0 --port=$PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_URL
+        sync: false
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: DB_DATABASE
+        value: /opt/render/project/data/database.sqlite
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_DRIVER
+        value: database
+
+  # PostgreSQL Database (Free tier)
+  - type: pserv
+    name: postgres-db
+    env: docker
+    plan: free
+    repo: https://github.com/render-examples/postgres
+    envVars:
+      - key: POSTGRES_PASSWORD
+        generateValue: true
+      - key: POSTGRES_USER
+        value: render
+      - key: POSTGRES_DB
+        value: fmoweb_portfolio
